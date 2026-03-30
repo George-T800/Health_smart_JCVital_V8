@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block title %}Select Data — V8 Biometrics{% endblock %}
+
+{% block extra_style %}
+<style>
+  .datasets {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+  }
+
+  .dataset-item {
+    position: relative;
+    cursor: pointer;
+  }
+  .dataset-item input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0; height: 0;
+  }
+  .dataset-label {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    user-select: none;
+  }
+  .dataset-item input:checked + .dataset-label {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.04);
+  }
+  .dataset-label:hover {
+    border-color: var(--accent);
+  }
+
+  .check-box {
+    width: 20px; height: 20px;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    color: transparent;
+    font-size: 12px;
+  }
+  .dataset-item input:checked + .dataset-label .check-box {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+
+  .ds-icon {
+    font-size: 1.25rem;
+    width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .ds-info { flex: 1; }
+  .ds-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .ds-desc {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .ds-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--border);
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .ds-badge.live {
+    background: rgba(124,58,237,0.15);
+    color: #a78bfa;
+    border: 1px solid rgba(124,58,237,0.3);
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    margin-top: 0.5rem;
+  }
+  .select-all {
+    font-size: 0.75rem;
+    color: var(--accent);
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+  }
+  .select-all:hover { text-decoration: underline; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card card-wide">
+  <div class="steps">
+    <div class="step done">
+      <div class="step-num">✓</div>
+      <span>Connect</span>
+    </div>
+    <div class="step-div"></div>
+    <div class="step active">
+      <div class="step-num">2</div>
+      <span>Select</span>
+    </div>
+    <div class="step-div"></div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <span>Download</span>
+    </div>
+  </div>
+
+  <h1>Select Data to Download</h1>
+  <p class="subtitle">
+    Choose which biometric history to retrieve from your band.
+    Each selection downloads a separate CSV file.
+  </p>
+
+  {% if error %}
+  <div class="error-msg">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST" id="selectForm">
+    <div class="datasets" id="datasetList">
+
+      <label class="dataset-item">
+        <input type="checkbox" name="datasets" value="hr" checked>
+        <div class="dataset-label">
+          <div class="check-box">✓</div>
+          <div class="ds-icon">💓</div>
+          <div class="ds-info">
+            <div class="ds-name">Heart Rate History</div>
+            <div class="ds-desc">Continuous HR monitoring — 75s windows, 5s resolution. All stored records.</div>
+          </div>
+          <span class="ds-badge">hr.csv</span>
+        </div>
+      </label>
+
+      <label class="dataset-item">
+        <input type="checkbox" name="datasets" value="hrv" checked>
+        <div class="dataset-label">
+          <div class="check-box">✓</div>
+          <div class="ds-icon">📊</div>
+          <div class="ds-info">
+            <div class="ds-name">HRV History</div>
+            <div class="ds-desc">Heart Rate Variability, Blood Pressure (sys/dia), Stress index, Vascular aging.</div>
+          </div>
+          <span class="ds-badge">hrv.csv</span>
+        </div>
+      </label>
+
+      <label class="dataset-item">
+        <input type="checkbox" name="datasets" value="temperature" checked>
+        <div class="dataset-label">
+          <div class="check-box">✓</div>
+          <div class="ds-icon">🌡️</div>
+          <div class="ds-info">
+            <div class="ds-name">Temperature History & Summary</div>
+            <div class="ds-desc">Wrist skin temperature every 10 min. Includes daily min/mean/max summary.</div>
+          </div>
+          <span class="ds-badge">temp.csv</span>
+        </div>
+      </label>
+
+      <label class="dataset-item">
+        <input type="checkbox" name="datasets" value="spo2" checked>
+        <div class="dataset-label">
+          <div class="check-box">✓</div>
+          <div class="ds-icon">🩸</div>
+          <div class="ds-info">
+            <div class="ds-name">SpO2 History</div>
+            <div class="ds-desc">Blood oxygen saturation — auto-measured history. All stored records.</div>
+          </div>
+          <span class="ds-badge">spo2.csv</span>
+        </div>
+      </label>
+
+      <label class="dataset-item">
+        <input type="checkbox" name="datasets" value="hrv_current">
+        <div class="dataset-label">
+          <div class="check-box">✓</div>
+          <div class="ds-icon">⚡</div>
+          <div class="ds-info">
+            <div class="ds-name">Current HRV Measurement</div>
+            <div class="ds-desc">Triggers a live 60-second HRV measurement. Keep band on wrist. Takes ~75s.</div>
+          </div>
+          <span class="ds-badge live">~75s live</span>
+        </div>
+      </label>
+
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn">Start Download →</button>
+      <button type="button" class="select-all" onclick="toggleAll()">Select all</button>
+      <a href="{{ url_for('reset') }}" class="btn btn-secondary">← Change MAC</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  function toggleAll() {
+    const boxes = document.querySelectorAll('input[type="checkbox"]');
+    const allChecked = [...boxes].every(b => b.checked);
+    boxes.forEach(b => b.checked = !allChecked);
+  }
+</script>
+{% endblock %}

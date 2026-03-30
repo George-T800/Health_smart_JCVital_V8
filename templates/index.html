@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Connect Band — V8 Biometrics{% endblock %}
+
+{% block extra_style %}
+<style>
+  .mac-hint {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+  .form-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    align-items: flex-end;
+  }
+  .form-row input { flex: 1; }
+  .pulse {
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50%     { opacity: 0.4; transform: scale(0.7); }
+  }
+  .info-box {
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: var(--radius);
+    padding: 1rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-top: 1.5rem;
+  }
+  .info-box strong { color: var(--text); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="steps">
+    <div class="step active">
+      <div class="step-num">1</div>
+      <span>Connect</span>
+    </div>
+    <div class="step-div"></div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <span>Select</span>
+    </div>
+    <div class="step-div"></div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <span>Download</span>
+    </div>
+  </div>
+
+  <h1><span class="pulse"></span> Band MAC Address</h1>
+  <p class="subtitle">Enter your JCVital V8 band's Bluetooth MAC address to begin data collection.</p>
+
+  {% if error %}
+  <div class="error-msg">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST">
+    <label for="mac">MAC Address</label>
+    <div class="form-row">
+      <input
+        type="text"
+        id="mac"
+        name="mac"
+        placeholder="F8:14:97:8B:09:84"
+        value="{{ request.form.get('mac', '') }}"
+        autocomplete="off"
+        spellcheck="false"
+        autofocus
+      >
+      <button type="submit" class="btn">Connect →</button>
+    </div>
+    <p class="mac-hint">Format: XX:XX:XX:XX:XX:XX  (6 hex pairs)</p>
+  </form>
+
+  <div class="info-box">
+    <strong>Before connecting:</strong><br>
+    1. Disconnect the band from the JCVitalPro Android app<br>
+    2. Find the MAC address in the app: Settings → Device Info<br>
+    3. Make sure your PC Bluetooth is enabled
+  </div>
+</div>
+{% endblock %}
